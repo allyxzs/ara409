@@ -1,0 +1,1 @@
+{"arquivos":["README.md","Makefile"],"ferramentas":[{"minimo":"3.11","nome":"python3"},{"minimo":"20","nome":"node"},{"minimo":"1.22","nome":"go"},{"minimo":"2.40","nome":"git"}],"portas":[3000,5432],"variaveis":["DATABASE_URL","PORT","API_KEY"]}
