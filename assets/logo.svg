@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img">
+  <title>ARA 409 — Ambiente: prontuário com cruz e pulso</title>
+  <rect x="52" y="30" width="136" height="182" rx="6" fill="#fffdf4" stroke="#8a9a8c" stroke-width="4"/>
+  <rect x="88" y="16" width="64" height="30" rx="8" fill="#2e6f5e"/>
+  <circle cx="120" cy="31" r="6" fill="#fffdf4"/>
+  <line x1="76" y1="42" x2="76" y2="212" stroke="#e3b7b0" stroke-width="3"/>
+  <path d="M108 66 h24 v18 h18 v24 h-18 v18 h-24 v-18 h-18 v-24 h18 z" fill="#b23a2e"/>
+  <polyline points="66,158 96,158 108,138 124,176 136,158 174,158" fill="none" stroke="#2e6f5e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(-8 150 196)">
+    <rect x="112" y="182" width="76" height="28" rx="4" fill="none" stroke="#2e7d4f" stroke-width="3"/>
+    <text x="150" y="202" text-anchor="middle" font-family="ui-monospace, monospace" font-size="17" font-weight="bold" fill="#2e7d4f">409 OK</text>
+  </g>
+</svg>

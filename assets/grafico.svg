@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="460" viewBox="0 0 820 460" role="img">
+<title>ARA 409 — notas do exame por categoria (exemplo embutido)</title>
+<rect width="820" height="460" fill="#f7f2e4"/>
+<rect x="18" y="18" width="784" height="424" fill="#fffdf4" stroke="#c9bfa5"/>
+<line x1="40" y1="120" x2="780" y2="120" stroke="#e7dfc9"/>
+<line x1="40" y1="154" x2="780" y2="154" stroke="#e7dfc9"/>
+<line x1="40" y1="188" x2="780" y2="188" stroke="#e7dfc9"/>
+<line x1="40" y1="222" x2="780" y2="222" stroke="#e7dfc9"/>
+<line x1="40" y1="256" x2="780" y2="256" stroke="#e7dfc9"/>
+<line x1="40" y1="290" x2="780" y2="290" stroke="#e7dfc9"/>
+<line x1="40" y1="324" x2="780" y2="324" stroke="#e7dfc9"/>
+<line x1="40" y1="358" x2="780" y2="358" stroke="#e7dfc9"/>
+<line x1="40" y1="392" x2="780" y2="392" stroke="#e7dfc9"/>
+<text x="48" y="64" font-family="Georgia, serif" font-size="27" fill="#33413a">Prontuário nº 409 — notas por categoria</text>
+<text x="48" y="92" font-family="Georgia, serif" font-size="16" fill="#6b7263">Paciente: loja-exemplo (exemplo embutido) · nota geral 75/100</text>
+<text x="236" y="157" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#33413a">Ferramentas</text>
+<rect x="250" y="140" width="430" height="24" fill="#eee5cf"/>
+<rect x="250" y="140" width="215.0" height="24" fill="#2e6f5e"/>
+<text x="694" y="157" font-family="ui-monospace, monospace" font-size="16" fill="#33413a">50</text>
+<text x="236" y="213" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#33413a">Portas</text>
+<rect x="250" y="196" width="430" height="24" fill="#eee5cf"/>
+<rect x="250" y="196" width="322.5" height="24" fill="#b07d2b"/>
+<text x="694" y="213" font-family="ui-monospace, monospace" font-size="16" fill="#33413a">75</text>
+<text x="236" y="269" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#33413a">Variáveis de ambiente</text>
+<rect x="250" y="252" width="430" height="24" fill="#eee5cf"/>
+<rect x="250" y="252" width="286.8" height="24" fill="#8a4b3a"/>
+<text x="694" y="269" font-family="ui-monospace, monospace" font-size="16" fill="#33413a">66,7</text>
+<text x="236" y="325" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#33413a">Arquivos de setup</text>
+<rect x="250" y="308" width="430" height="24" fill="#eee5cf"/>
+<rect x="250" y="308" width="430.0" height="24" fill="#3f6212"/>
+<text x="694" y="325" font-family="ui-monospace, monospace" font-size="16" fill="#33413a">100</text>
+<text x="236" y="381" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#33413a">Reprodutibilidade</text>
+<rect x="250" y="364" width="430" height="24" fill="#eee5cf"/>
+<rect x="250" y="364" width="286.8" height="24" fill="#5b5f8a"/>
+<text x="694" y="381" font-family="ui-monospace, monospace" font-size="16" fill="#33413a">66,7</text>
+<text x="48" y="426" font-family="Georgia, serif" font-size="14" fill="#6b7263">Carimbo: exame determinístico do exemplo embutido — a checagem real depende da máquina.</text>
+</svg>
