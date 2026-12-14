@@ -1,5 +1,25 @@
 # Changelog
 
+## Redesenho da interface — 2026-12-14
+
+- A interface web vira um objeto próprio: **prancheta de clínica
+  antiga** na parede de azulejos verde-hospitalar, com clipe metálico
+  (alça, placa, rebites e furo) prendendo a folha pautada do
+  prontuário. Saem os cartões e tabelas genéricos.
+- Cada exame ganha uma **caixinha marcada à mão** (✓ ok, ! atenção,
+  ✗ falha, i informação), a nota geral aparece num **termômetro
+  vertical** com escala 0–100 e as prescrições vão para um **bloco de
+  receita destacável** (Rx, pautas azuis, assinatura e carimbo).
+  Tira de admissão para informar a pasta; campos do paciente
+  preenchidos à caneta.
+- `assets/demo.gif` e `assets/print.png` regenerados (820×460) com a
+  prancheta, as caixinhas aparecendo uma a uma, o termômetro subindo
+  até 75/100 e a receita no fim; `assets/grafico.svg` redesenhado na
+  mesma identidade (notas como termômetros horizontais, conferido
+  byte a byte) e `assets/logo.svg` atualizado.
+- Núcleo, CLI (`check`), API JSON, valores e testes preservados —
+  mudou só a apresentação.
+
 ## 1.0.0 — 2026-12-14
 
 - Primeira versão do ARA 409 — Ambiente, o doctor do ambiente de

@@ -10,9 +10,9 @@ O ARA 409 é o **doctor do ambiente de desenvolvimento** da família 4xx:
 ele examina a pasta de um projeto na sua própria máquina e entrega um
 prontuário — ferramentas esperadas com versão instalada × mínima,
 portas ocupadas, variáveis de ambiente presentes ou ausentes, arquivos
-de setup e reprodutibilidade — cada exame com seu carimbo **OK**,
-**ATENÇÃO** ou **FALHA**, uma nota geral e uma prescrição do que
-corrigir. Tudo local e privado: Python 3.12 só com a biblioteca
+de setup e reprodutibilidade — cada exame com sua caixinha marcada à
+mão (**✓** ok, **!** atenção, **✗** falha), a nota geral no termômetro
+e uma receita com a prescrição do que corrigir. Tudo local e privado: Python 3.12 só com a biblioteca
 padrão, sem rede externa, servidor apenas em `127.0.0.1:4090`.
 
 ![print](assets/print.png)
@@ -105,9 +105,13 @@ Códigos de saída do `check`: `0` saudável ou só atenção, `1` há pelo
 menos uma falha, `2` uso inválido ou pasta/`.ara409.json` inválido —
 dá para usar como porteiro num script de setup ou hook.
 
-Na web, a ficha de exame abre com o exemplo embutido; informe o
-caminho de uma pasta para examinar o projeto de verdade, com os
-carimbos e a prescrição na mesma folha.
+Na web, o prontuário abre como uma **prancheta de clínica antiga**
+pendurada na parede de azulejos verde-hospitalar: clipe metálico no
+topo prendendo a folha pautada, ficha de exame com caixinhas marcadas
+à mão (✓/!/✗), termômetro vertical com a nota, bloco de receita
+destacável (Rx) com as prescrições e carimbo da clínica. Abre com o
+exemplo embutido; informe o caminho de uma pasta na tira de admissão
+para examinar o projeto de verdade.
 
 ## API JSON
 
@@ -159,10 +163,10 @@ bin/ara409                    lançador (CLI)
 src/ara409.py                 núcleo: coleta, exame, relatório, gráfico, web, CLI
 tests/test_ara409.py          59 testes unittest
 examples/projeto-exemplo/     projeto fictício para o check real
-assets/logo.svg               logo (prontuário, cruz e pulso)
+assets/logo.svg               logo (prancheta, clipe metálico, caixinhas e termômetro)
 assets/demo.gif               demo animada 820×460
-assets/print.png              print da ficha 820×460
-assets/grafico.svg            notas por categoria (gerado por `ara409 grafico`)
+assets/print.png              print da prancheta 820×460
+assets/grafico.svg            notas por categoria na prancheta, em termômetros (gerado por `ara409 grafico`)
 tools/gerar_assets.py         gera demo.gif/print.png com Pillow
 Makefile                      demo, check, serve, test, grafico, assets
 .github/workflows/ci.yml      CI ubuntu-24.04: testes + gráfico byte a byte
