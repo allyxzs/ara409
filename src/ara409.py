@@ -771,56 +771,123 @@ def relatorio_texto(prontuario):
 # ----------------------------------------------------------------- gráfico
 
 def grafico_svg(prontuario=None):
-    """Gráfico determinístico das notas por categoria (exemplo embutido)."""
+    """Notas por categoria na prancheta (exemplo embutido, determinístico).
+
+    Mesma identidade da web: prancheta de madeira com clipe metálico,
+    folha pautada, caixinhas marcadas à mão e cada nota como um
+    termômetro horizontal (bulbo + tubo com a coluna preenchida).
+    """
     prontuario = prontuario or demo()
     largura, altura = 820, 460
-    x0, largura_max = 250, 430
-    cores = {"ferramentas": "#2e6f5e", "portas": "#b07d2b", "variaveis": "#8a4b3a",
-             "arquivos": "#3f6212", "reprodutibilidade": "#5b5f8a"}
+    x_tubo, largura_tubo = 372, 262
     partes = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{largura}" height="{altura}" '
         f'viewBox="0 0 {largura} {altura}" role="img">',
         "<title>ARA 409 — notas do exame por categoria (exemplo embutido)</title>",
-        f'<rect width="{largura}" height="{altura}" fill="#f7f2e4"/>',
-        f'<rect x="18" y="18" width="{largura - 36}" height="{altura - 36}" fill="#fffdf4" stroke="#c9bfa5"/>',
+        "<defs>",
+        '<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#e8ecec"/><stop offset=".4" stop-color="#b9c1c5"/>'
+        '<stop offset=".65" stop-color="#8d979d"/><stop offset="1" stop-color="#c9cfd1"/>'
+        "</linearGradient>",
+        '<linearGradient id="madeira" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0" stop-color="#8d7050"/><stop offset="1" stop-color="#6f5638"/>'
+        "</linearGradient>",
+        "</defs>",
+        # parede de azulejos verde-hospitalar
+        f'<rect width="{largura}" height="{altura}" fill="#a9bfae"/>',
     ]
-    for y in range(120, altura - 40, 34):
-        partes.append(f'<line x1="40" y1="{y}" x2="{largura - 40}" y2="{y}" stroke="#e7dfc9"/>')
-    partes.append(
-        '<text x="48" y="64" font-family="Georgia, serif" font-size="27" fill="#33413a">'
-        "Prontuário nº 409 — notas por categoria</text>"
-    )
-    partes.append(
-        '<text x="48" y="92" font-family="Georgia, serif" font-size="16" fill="#6b7263">'
-        "Paciente: loja-exemplo (exemplo embutido) · nota geral "
-        f"{_fmt_nota(prontuario['resumo']['nota'])}/100</text>"
-    )
-    y = 140
+    for x in range(0, largura, 92):
+        partes.append(f'<line x1="{x}" y1="0" x2="{x}" y2="{altura}" stroke="#c4d4c7" stroke-width="3"/>')
+    for y in range(0, altura, 92):
+        partes.append(f'<line x1="0" y1="{y}" x2="{largura}" y2="{y}" stroke="#c4d4c7" stroke-width="3"/>')
+    # prancheta + folha pautada
+    partes += [
+        '<rect x="70" y="34" width="680" height="404" rx="20" fill="url(#madeira)" '
+        'stroke="#5d4830"/>',
+        '<rect x="96" y="70" width="628" height="344" fill="#fffef8" '
+        'stroke="#d8d2bd"/>',
+        '<line x1="132" y1="70" x2="132" y2="414" stroke="#d99a92" stroke-width="2"/>',
+    ]
+    for y in range(150, 410, 32):
+        partes.append(f'<line x1="104" y1="{y}" x2="716" y2="{y}" stroke="#d3e2d8"/>')
+    # clipe metálico com alça, rebites e furo
+    partes += [
+        '<path d="M362 34 a48 34 0 0 1 96 0" fill="none" stroke="#8f979c" stroke-width="11"/>',
+        '<rect x="318" y="30" width="184" height="46" rx="9" fill="url(#metal)" '
+        'stroke="#6e777d"/>',
+        '<circle cx="344" cy="53" r="7" fill="#aeb6ba" stroke="#646e74"/>',
+        '<circle cx="476" cy="53" r="7" fill="#aeb6ba" stroke="#646e74"/>',
+        '<rect x="392" y="45" width="36" height="16" rx="8" fill="#454f55"/>',
+        # cabeçalho da ficha
+        '<circle cx="162" cy="106" r="17" fill="none" stroke="#2e6f5e" stroke-width="2.5"/>',
+        '<path d="M159 96 h6 v7 h7 v6 h-7 v7 h-6 v-7 h-7 v-6 h7 z" fill="#b23a2e"/>',
+        '<text x="192" y="104" font-family="Georgia, serif" font-size="25" '
+        'fill="#23473a">Prontuário nº 409 — notas por categoria</text>',
+        '<text x="192" y="130" font-family="Georgia, serif" font-size="15.5" '
+        'fill="#57705f">Paciente: loja-exemplo (exemplo embutido) · nota geral '
+        f"{_fmt_nota(prontuario['resumo']['nota'])}/100 · "
+        f"{xml_escape(prontuario['resumo']['diagnostico'])}</text>",
+    ]
+    y = 162
     for chave, rotulo in ROTULOS_CATEGORIA.items():
         nota = prontuario["categorias"][chave]["nota"] or 0
-        largura_barra = round(largura_max * nota / 100.0, 1)
+        if nota >= 90:
+            cor, marca = "#257a45", "✓"
+        elif nota >= 60:
+            cor, marca = "#c07f14", "!"
+        else:
+            cor, marca = "#b23a2e", "✗"
+        preenchido = round(largura_tubo * nota / 100.0, 1)
+        # caixinha marcada à mão + rótulo
         partes.append(
-            f'<text x="{x0 - 14}" y="{y + 17}" text-anchor="end" '
-            f'font-family="Georgia, serif" font-size="17" fill="#33413a">{xml_escape(rotulo)}</text>'
+            f'<rect x="148" y="{y}" width="22" height="22" fill="#ffffff" '
+            'stroke="#4d6a5c" stroke-width="2"/>'
         )
         partes.append(
-            f'<rect x="{x0}" y="{y}" width="{largura_max}" height="24" fill="#eee5cf"/>'
+            f'<text x="159" y="{y + 19}" text-anchor="middle" '
+            f'font-family="cursive" font-size="21" fill="{cor}">{marca}</text>'
         )
         partes.append(
-            f'<rect x="{x0}" y="{y}" width="{largura_barra}" height="24" fill="{cores[chave]}"/>'
+            f'<text x="182" y="{y + 17}" font-family="Georgia, serif" '
+            f'font-size="16.5" fill="#23473a">{xml_escape(rotulo)}</text>'
+        )
+        # termômetro horizontal: bulbo + tubo + coluna
+        partes.append(
+            f'<circle cx="{x_tubo}" cy="{y + 11}" r="13" fill="{cor}" '
+            'stroke="#71837a" stroke-width="2.5"/>'
         )
         partes.append(
-            f'<text x="{x0 + largura_max + 14}" y="{y + 17}" '
-            f'font-family="ui-monospace, monospace" font-size="16" fill="#33413a">'
+            f'<rect x="{x_tubo}" y="{y + 2}" width="{largura_tubo}" height="18" '
+            'rx="9" fill="#eef3ee" stroke="#71837a" stroke-width="2.5"/>'
+        )
+        if preenchido > 0:
+            partes.append(
+                f'<rect x="{x_tubo + 3}" y="{y + 5}" '
+                f'width="{max(preenchido - 3, 0)}" height="12" rx="6" fill="{cor}"/>'
+            )
+        for fracao in (0.25, 0.5, 0.75):
+            tx = round(x_tubo + largura_tubo * fracao, 1)
+            partes.append(
+                f'<line x1="{tx}" y1="{y + 2}" x2="{tx}" y2="{y + 9}" stroke="#71837a"/>'
+            )
+        partes.append(
+            f'<text x="{x_tubo + largura_tubo + 16}" y="{y + 17}" '
+            'font-family="ui-monospace, monospace" font-size="16" fill="#23473a">'
             f"{_fmt_nota(nota)}</text>"
         )
-        y += 56
-    partes.append(
-        f'<text x="48" y="{altura - 34}" font-family="Georgia, serif" font-size="14" '
-        'fill="#6b7263">Carimbo: exame determinístico do exemplo embutido — '
-        "a checagem real depende da máquina.</text>"
-    )
-    partes.append("</svg>")
+        y += 44
+    partes += [
+        '<text x="148" y="402" font-family="Georgia, serif" font-size="13.5" '
+        'fill="#57705f">Exame determinístico do exemplo embutido — '
+        "a checagem real depende da máquina.</text>",
+        '<g transform="rotate(-5 648 392)">'
+        '<rect x="586" y="378" width="124" height="27" rx="4" fill="none" '
+        'stroke="#2e6f5e" stroke-width="2.5"/>'
+        '<text x="648" y="396" text-anchor="middle" '
+        'font-family="ui-monospace, monospace" font-size="13" font-weight="bold" '
+        'fill="#2e6f5e">CLÍNICA 409</text></g>',
+        "</svg>",
+    ]
     return "\n".join(partes) + "\n"
 
 
@@ -831,104 +898,323 @@ PAGINA = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARA 409 — Ambiente · prontuário</title>
+<title>ARA 409 — Ambiente · prontuário na prancheta</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: #e9e2cf; color: #33413a;
-         font-family: Georgia, "Times New Roman", serif; padding: 28px 16px 48px; }
-  .ficha { max-width: 920px; margin: 0 auto; background: #fffdf4;
-           border: 1px solid #c9bfa5; box-shadow: 0 10px 28px rgba(80,70,40,.18);
-           padding: 34px 42px 40px; position: relative; }
-  .ficha::before { content: ""; position: absolute; left: 54px; top: 0; bottom: 0;
-                   border-left: 1px solid #e3b7b0; }
-  header { border-bottom: 3px double #8a9a8c; padding-bottom: 14px; margin-left: 34px; }
-  .clinica { letter-spacing: .22em; font-size: 12px; text-transform: uppercase; color: #6b7263; }
-  h1 { margin: 6px 0 2px; font-size: 34px; font-weight: normal; }
-  .slogan { font-style: italic; color: #5c6a5f; margin: 0; }
-  .numero { float: right; border: 1px solid #8a9a8c; padding: 6px 12px;
-            font-family: ui-monospace, monospace; font-size: 14px; background: #f7f2e4; }
-  main { margin-left: 34px; }
-  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; margin: 18px 0 6px; }
-  .campo { border-bottom: 1px dotted #b9ac8a; padding: 4px 0; font-size: 16px; }
-  .campo b { font-variant: small-caps; letter-spacing: .06em; color: #5c6a5f; font-weight: normal; }
-  .controles { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 4px; }
-  input[type=text] { flex: 1 1 300px; padding: 9px 12px; font: 15px ui-monospace, monospace;
-                     border: 1px solid #b9ac8a; background: #fffef9; color: #33413a; }
+  body {
+    margin: 0; padding: 56px 16px 64px; color: #2f4038;
+    font-family: Georgia, "Times New Roman", serif;
+    /* parede de azulejos verde-hospitalar antigo */
+    background-color: #a9bfae;
+    background-image:
+      linear-gradient(rgba(255,255,255,.28) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255,255,255,.28) 2px, transparent 2px),
+      linear-gradient(rgba(70,95,80,.20) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(70,95,80,.20) 1px, transparent 1px);
+    background-size: 92px 92px, 92px 92px, 92px 92px, 92px 92px;
+    background-position: 0 0, 0 0, 3px 3px, 3px 3px;
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
+             clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- a prancheta ---------- */
+  .prancheta {
+    position: relative; max-width: 880px; margin: 0 auto;
+    padding: 64px 28px 34px; border-radius: 20px;
+    border: 1px solid #5d4830;
+    background-color: #7d6242;
+    background-image:
+      radial-gradient(rgba(255,235,200,.14) 1px, transparent 1.6px),
+      radial-gradient(rgba(40,26,12,.20) 1px, transparent 1.6px),
+      linear-gradient(160deg, #8d7050, #6f5638 70%);
+    background-size: 26px 26px, 34px 34px, 100% 100%;
+    background-position: 0 0, 12px 18px, 0 0;
+    box-shadow: 0 26px 44px rgba(38,52,44,.45), inset 0 1px 0 rgba(255,240,210,.35);
+  }
+  /* clipe metálico */
+  .clipe {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 252px; height: 82px; z-index: 3;
+  }
+  .clipe .alca {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 118px; height: 44px; border: 11px solid #8f979c; border-bottom: none;
+    border-radius: 70px 70px 0 0;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.7), 0 2px 3px rgba(0,0,0,.25);
+  }
+  .clipe .placa {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 52px;
+    border-radius: 10px 10px 6px 6px; border: 1px solid #6e777d;
+    background: linear-gradient(180deg, #e8ecec 0%, #c3cacc 34%, #98a1a6 58%,
+                                #ccd2d4 82%, #7e888e 100%);
+    box-shadow: 0 5px 9px rgba(30,40,34,.4), inset 0 1px 0 #fff;
+  }
+  .clipe .placa::before {
+    content: ""; position: absolute; left: 18px; right: 18px; top: 12px;
+    border-top: 2px solid rgba(90,100,106,.55);
+    box-shadow: 0 22px 0 rgba(90,100,106,.45);
+  }
+  .clipe .rebite {
+    position: absolute; bottom: 17px; width: 15px; height: 15px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #aeb6ba 55%, #6e777d);
+    border: 1px solid #646e74; z-index: 1;
+  }
+  .clipe .rebite.esq { left: 26px; } .clipe .rebite.dir { right: 26px; }
+  .clipe .furo {
+    position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 19px; border-radius: 10px; z-index: 1;
+    background: linear-gradient(180deg, #596267, #394146);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.55);
+  }
+
+  /* ---------- a folha do prontuário ---------- */
+  .papel {
+    position: relative; transform: rotate(-.25deg);
+    padding: 30px 40px 36px 76px;
+    background-color: #fffef8;
+    background-image:
+      linear-gradient(90deg, transparent 54px, rgba(196,84,74,.5) 54px,
+                      rgba(196,84,74,.5) 56px, transparent 56px),
+      repeating-linear-gradient(180deg, transparent 0 31px, #d3e2d8 31px 32px);
+    box-shadow: 0 8px 20px rgba(30,40,34,.35);
+  }
+  header { display: flex; align-items: flex-start; gap: 16px;
+           border-bottom: 3px double #2e6f5e; padding-bottom: 14px; }
+  .cruz { flex: 0 0 auto; margin-top: 2px; }
+  .clinica { letter-spacing: .24em; font-size: 11.5px; text-transform: uppercase;
+             color: #4d6a5c; }
+  h1 { margin: 4px 0 2px; font-size: 33px; font-weight: normal; color: #23473a; }
+  .slogan { font-style: italic; color: #57705f; margin: 0; }
+  .numero { margin-left: auto; flex: 0 0 auto; border: 1.5px solid #2e6f5e;
+            color: #2e6f5e; padding: 5px 12px; transform: rotate(2deg);
+            font: 14px ui-monospace, monospace; background: rgba(238,245,238,.75); }
+
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 30px; margin: 16px 0 4px; }
+  .campo { border-bottom: 1px dotted #9db3a4; padding: 5px 0; font-size: 16px;
+           min-height: 32px; }
+  .campo b { font-variant: small-caps; letter-spacing: .07em; color: #4d6a5c;
+             font-weight: normal; }
+  .campo .preenchido { font-family: "Segoe Print", "Bradley Hand", cursive;
+                       color: #274b73; font-size: 16.5px; }
+
+  /* tira de admissão destacável */
+  .admissao { margin: 20px 0 2px; padding: 14px 16px; background: #eef4ec;
+              border: 1.5px dashed #2e6f5e; }
+  .admissao label { display: block; font-variant: small-caps; letter-spacing: .09em;
+                    color: #2e6f5e; font-size: 14px; margin-bottom: 8px; }
+  .admissao .linha { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 300px; padding: 9px 12px;
+                     font: 15px ui-monospace, monospace; color: #23473a;
+                     border: 1px solid #9db3a4; background: #fffef8; }
   button { padding: 9px 18px; font: 15px Georgia, serif; cursor: pointer;
-           border: 1px solid #2e6f5e; background: #2e6f5e; color: #fffdf4; }
+           border: 1.5px solid #2e6f5e; background: #2e6f5e; color: #fffef8; }
   button.secundario { background: transparent; color: #2e6f5e; }
-  button:hover { filter: brightness(1.08); }
-  .sinais { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
-  .sinal { border: 1px solid #d8cdae; background: #fbf7ea; padding: 12px 14px; text-align: center; }
-  .sinal .valor { font-size: 30px; font-family: ui-monospace, monospace; }
-  .sinal .rotulo { font-variant: small-caps; letter-spacing: .08em; color: #6b7263; font-size: 13px; }
-  h2 { font-size: 20px; font-weight: normal; border-bottom: 1px solid #d8cdae;
-       padding-bottom: 4px; margin: 26px 0 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
-  th { text-align: left; font-variant: small-caps; letter-spacing: .06em; color: #5c6a5f;
-       font-weight: normal; border-bottom: 1px solid #b9ac8a; padding: 6px 8px; }
-  td { padding: 7px 8px; border-bottom: 1px dotted #ddd2b4; vertical-align: middle; }
-  td.mono, .mono { font-family: ui-monospace, monospace; font-size: 14.5px; }
-  .carimbo { display: inline-block; padding: 2px 10px; border: 2px solid currentColor;
-             border-radius: 3px; font: bold 12.5px ui-monospace, monospace; letter-spacing: .12em;
-             transform: rotate(-3deg); text-transform: uppercase; white-space: nowrap; }
-  .ok { color: #2e7d4f; } .atencao { color: #a86a12; }
-  .erro { color: #b23a2e; } .info { color: #6b7263; }
-  ol.prescricao li { margin: 6px 0; }
-  .assinatura { margin-top: 34px; text-align: right; font-style: italic; color: #5c6a5f; }
-  .nota-privacidade { font-size: 14px; color: #6b7263; border-top: 1px dotted #b9ac8a;
-                      margin-top: 26px; padding-top: 12px; }
-  #erro { color: #b23a2e; min-height: 1.2em; }
-  @media (max-width: 640px) {
-    .ficha { padding: 24px 18px 30px; } .ficha::before { display: none; }
-    header, main { margin-left: 0; } .campos, .sinais { grid-template-columns: 1fr 1fr; }
+  button:hover { filter: brightness(1.1); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #b23a2e; outline-offset: 2px; }
+  #erro { color: #b23a2e; min-height: 1.25em; margin: 8px 0 0; }
+
+  /* ---------- sinais vitais + termômetro ---------- */
+  .sinais { display: grid; grid-template-columns: 168px 1fr; gap: 8px 26px;
+            margin: 14px 0 6px; align-items: start; }
+  .termometro-caixa { text-align: center; }
+  .termometro { position: relative; width: 96px; height: 238px; margin: 0 auto; }
+  .termometro .escala { position: absolute; right: 66px; top: 0; height: 186px;
+                        display: flex; flex-direction: column; justify-content: space-between;
+                        font: 11px ui-monospace, monospace; color: #57705f;
+                        text-align: right; }
+  .termometro .tubo {
+    position: absolute; left: 38px; top: 0; width: 26px; height: 196px;
+    border: 3px solid #71837a; border-bottom: none; border-radius: 14px 14px 0 0;
+    background: linear-gradient(90deg, #eef3ee, #ffffff 45%, #dfe8df);
+    overflow: hidden;
+  }
+  .termometro .tubo::after {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, transparent 0 17px,
+                                          rgba(70,95,80,.45) 17px 18px);
+  }
+  #mercurio { position: absolute; left: 5px; right: 5px; bottom: 0; height: 0%;
+              background: linear-gradient(90deg, #8f2418, #c93a2a 45%, #e0654f);
+              border-radius: 6px 6px 0 0; transition: height .7s ease; }
+  .termometro .bulbo {
+    position: absolute; left: 24px; bottom: 0; width: 54px; height: 54px;
+    border-radius: 50%; border: 3px solid #71837a;
+    background: radial-gradient(circle at 36% 30%, #e88a76, #c93a2a 55%, #8f2418);
+  }
+  .nota-grande { font: 34px ui-monospace, monospace; color: #23473a; }
+  .nota-grande small { font-size: 15px; color: #57705f; }
+  .termometro-rotulo { font-variant: small-caps; letter-spacing: .1em;
+                       color: #4d6a5c; font-size: 13px; margin-top: 2px; }
+
+  .quadro h2, .grupo h2 { font-size: 19px; font-weight: normal; color: #23473a;
+                           font-variant: small-caps; letter-spacing: .06em; }
+  .quadro h2 { margin: 6px 0 4px; }
+  .diagnostico { font-size: 18px; margin: 2px 0 10px; }
+  .diagnostico strong { font-family: "Segoe Print", "Bradley Hand", cursive;
+                        color: #8f2418; font-weight: normal; }
+  ul.contagens { list-style: none; margin: 0; padding: 0; }
+  ul.contagens li { display: flex; align-items: baseline; gap: 12px;
+                    border-bottom: 1px dotted #c3d2c6; padding: 5px 0; font-size: 16px; }
+  ul.contagens .n { font-family: "Segoe Print", "Bradley Hand", cursive;
+                    font-size: 22px; min-width: 38px; text-align: right; }
+  .legenda { color: #57705f; font-size: 14.5px; margin: 12px 0 0; }
+  .ok { color: #257a45; } .atencao { color: #9c5f0c; }
+  .erro { color: #b23a2e; } .info { color: #5d6d74; }
+
+  /* ---------- ficha de exames: caixinhas marcadas à mão ---------- */
+  .grupo h2 { display: flex; align-items: center; gap: 14px;
+              border-bottom: 1.5px solid #2e6f5e; padding-bottom: 4px; margin: 26px 0 4px; }
+  .grupo h2 .nota-cat { margin-left: auto; font-family: "Segoe Print", "Bradley Hand", cursive;
+                        font-size: 17px; color: #274b73; border: 1.5px solid #274b73;
+                        border-radius: 50%; padding: 2px 11px; transform: rotate(-4deg);
+                        font-variant: normal; letter-spacing: 0; }
+  ul.ficha { list-style: none; margin: 0; padding: 0; }
+  ul.ficha li { display: grid; grid-template-columns: 36px 1fr; gap: 12px;
+                align-items: center; padding: 7px 2px;
+                border-bottom: 1px dotted #c3d2c6; }
+  .caixa { width: 25px; height: 25px; border: 2px solid #4d6a5c; background: #fff;
+           display: grid; place-items: center; }
+  .caixa .marca { font-family: "Segoe Print", "Bradley Hand", cursive;
+                  font-size: 27px; line-height: .8; transform: rotate(-7deg) translateY(-2px); }
+  .exame-item { font: bold 15.5px ui-monospace, monospace; color: #23473a; }
+  .exame-detalhe { color: #57705f; font-size: 15px; }
+  .exame-detalhe .obs { font-family: ui-monospace, monospace; font-size: 14.5px; color: #2f4038; }
+
+  /* ---------- bloco de receita ---------- */
+  .receita {
+    position: relative; margin: 34px 0 4px; padding: 20px 26px 22px 30px;
+    transform: rotate(.4deg); border: 1px solid #c9d4c2;
+    background-color: #fdfdf4;
+    background-image: repeating-linear-gradient(180deg, transparent 0 29px,
+                                                #bcd0e4 29px 30px);
+    box-shadow: 0 6px 14px rgba(30,40,34,.22);
+  }
+  .receita::before { content: ""; position: absolute; top: 0; left: 0; right: 0;
+                     border-top: 3px dotted #9db3a4; }
+  .receita .rx { position: absolute; top: 8px; right: 22px; font-size: 52px;
+                 font-style: italic; color: #2e6f5e; opacity: .85; }
+  .receita .rx sub { font-size: 26px; }
+  .receita h2 { margin: 0 0 8px; font-size: 19px; font-weight: normal;
+                font-variant: small-caps; letter-spacing: .07em; color: #23473a; }
+  ol.prescricao { margin: 0; padding-left: 26px;
+                  font-family: "Segoe Print", "Bradley Hand", cursive;
+                  font-size: 16.5px; color: #274b73; }
+  ol.prescricao li { margin: 7px 0; line-height: 1.35; }
+  .assinatura { display: flex; align-items: flex-end; justify-content: space-between;
+                gap: 16px; margin-top: 22px; }
+  .carimbo { display: inline-block; padding: 3px 12px; border: 2.5px solid #2e6f5e;
+             border-radius: 4px; color: #2e6f5e; transform: rotate(-5deg);
+             font: bold 12.5px ui-monospace, monospace; letter-spacing: .14em;
+             text-transform: uppercase; opacity: .85; }
+  .assina { font-family: "Segoe Print", "Bradley Hand", cursive; color: #274b73;
+            font-size: 19px; border-bottom: 1px solid #9db3a4; padding: 0 8px 2px 34px; }
+  .privacidade { font-size: 14px; color: #57705f; margin: 24px 0 0;
+                 border-top: 1px dotted #9db3a4; padding-top: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { #mercurio { transition: none; } }
+  @media (max-width: 680px) {
+    body { padding: 48px 8px 40px; }
+    .prancheta { padding: 58px 10px 18px; }
+    .clipe { width: 200px; }
+    .papel { padding: 24px 18px 28px; background-image:
+      repeating-linear-gradient(180deg, transparent 0 31px, #d3e2d8 31px 32px); }
+    .campos { grid-template-columns: 1fr; }
+    .sinais { grid-template-columns: 128px 1fr; gap: 8px 14px; }
+    h1 { font-size: 26px; } .numero { display: none; }
+    .receita { padding: 18px 16px; }
   }
 </style>
 </head>
 <body>
-<div class="ficha">
-  <header>
-    <span class="numero">ficha nº 409</span>
-    <div class="clinica">Clínica do Ambiente · dev local e privado</div>
-    <h1>ARA 409 — Ambiente</h1>
-    <p class="slogan">O ambiente, em exame.</p>
-  </header>
-  <main>
-    <div class="campos">
-      <div class="campo"><b>Paciente:</b> <span id="paciente">—</span></div>
-      <div class="campo"><b>Origem:</b> <span id="origem">—</span></div>
-      <div class="campo"><b>Diagnóstico:</b> <span id="diagnostico">—</span></div>
-      <div class="campo"><b>Nota geral:</b> <span id="nota" class="mono">—</span></div>
-    </div>
+<main class="prancheta" aria-label="Prontuário do ambiente na prancheta">
+  <div class="clipe" aria-hidden="true">
+    <span class="alca"></span><span class="placa"></span>
+    <span class="rebite esq"></span><span class="rebite dir"></span>
+    <span class="furo"></span>
+  </div>
+  <div class="papel">
+    <header>
+      <svg class="cruz" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+        <circle cx="23" cy="23" r="21" fill="none" stroke="#2e6f5e" stroke-width="2.5"/>
+        <path d="M19 11 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 z" fill="#b23a2e"/>
+      </svg>
+      <div>
+        <div class="clinica">Clínica do Ambiente · dev local e privado</div>
+        <h1>ARA 409 — Ambiente</h1>
+        <p class="slogan">O ambiente, em exame.</p>
+      </div>
+      <span class="numero">ficha nº 409</span>
+    </header>
 
-    <div class="controles">
-      <input type="text" id="pasta" placeholder="caminho da pasta do projeto (ex.: /home/voce/projeto)"
-             aria-label="caminho da pasta do projeto">
-      <button id="examinar">Examinar pasta</button>
-      <button id="exemplo" class="secundario">Ver exemplo embutido</button>
-    </div>
-    <p id="erro" role="alert"></p>
+    <section class="campos" aria-label="Identificação do paciente">
+      <div class="campo"><b>Paciente:</b> <span class="preenchido" id="paciente">—</span></div>
+      <div class="campo"><b>Origem:</b> <span class="preenchido" id="origem">—</span></div>
+      <div class="campo"><b>Leito:</b> <span class="preenchido">127.0.0.1:4090</span></div>
+      <div class="campo"><b>Médico:</b> <span class="preenchido">Dr. Ambiente</span></div>
+    </section>
 
-    <div class="sinais">
-      <div class="sinal"><div class="valor ok" id="s-ok">–</div><div class="rotulo">ok</div></div>
-      <div class="sinal"><div class="valor atencao" id="s-atencao">–</div><div class="rotulo">atenção</div></div>
-      <div class="sinal"><div class="valor erro" id="s-erro">–</div><div class="rotulo">falha</div></div>
-      <div class="sinal"><div class="valor" id="s-total">–</div><div class="rotulo">exames</div></div>
-    </div>
+    <form class="admissao" id="admissao">
+      <label for="pasta">Admissão — caminho da pasta do projeto a examinar</label>
+      <div class="linha">
+        <input type="text" id="pasta" autocomplete="off" spellcheck="false"
+               placeholder="/home/voce/meu-projeto">
+        <button type="submit" id="examinar">Examinar pasta</button>
+        <button type="button" id="exemplo" class="secundario">Ver exemplo embutido</button>
+      </div>
+      <p id="erro" role="alert"></p>
+    </form>
+
+    <section class="sinais" aria-label="Sinais vitais e nota">
+      <div class="termometro-caixa">
+        <div class="termometro" id="termometro" role="img"
+             aria-label="Termômetro da nota geral: aguardando exame">
+          <div class="escala" aria-hidden="true">
+            <span>100</span><span>75</span><span>50</span><span>25</span><span>0</span>
+          </div>
+          <div class="tubo"><div id="mercurio"></div></div>
+          <div class="bulbo"></div>
+        </div>
+        <div class="nota-grande"><span id="nota">—</span><small>/100</small></div>
+        <div class="termometro-rotulo">temperatura do ambiente</div>
+      </div>
+      <div class="quadro">
+        <h2>Sinais vitais</h2>
+        <p class="diagnostico">Diagnóstico: <strong id="diagnostico">—</strong></p>
+        <ul class="contagens">
+          <li><span class="n ok" id="s-ok">–</span> exames com ✓ (ok)</li>
+          <li><span class="n atencao" id="s-atencao">–</span> exames com ! (atenção)</li>
+          <li><span class="n erro" id="s-erro">–</span> exames com ✗ (falha)</li>
+          <li><span class="n" id="s-total">–</span> exames no total</li>
+        </ul>
+        <p class="legenda">Cada exame da ficha abaixo recebe sua caixinha marcada
+          à mão: <span class="ok">✓</span> aprovado, <span class="atencao">!</span>
+          atenção, <span class="erro">✗</span> reprovado,
+          <span class="info">i</span> só informação.</p>
+      </div>
+    </section>
 
     <div id="categorias"></div>
 
-    <h2>Prescrição</h2>
-    <ol class="prescricao" id="prescricao"></ol>
-    <p class="assinatura">Ass.: Dr. Ambiente</p>
-    <p class="nota-privacidade">Privacidade: tudo roda nesta máquina (127.0.0.1).
-      Variáveis de ambiente são conferidas só pela presença — valores nunca são
-      lidos, exibidos ou enviados. Nenhuma rede externa é acessada.</p>
-  </main>
-</div>
+    <section class="receita" aria-labelledby="receita-titulo">
+      <span class="rx" aria-hidden="true">R<sub>x</sub></span>
+      <h2 id="receita-titulo">Receita — prescrição</h2>
+      <ol class="prescricao" id="prescricao"></ol>
+      <div class="assinatura">
+        <span class="carimbo">carimbo · clínica 409</span>
+        <span class="assina">Dr. Ambiente</span>
+      </div>
+    </section>
+
+    <p class="privacidade">Privacidade: o prontuário não sai desta prancheta —
+      tudo roda nesta máquina (127.0.0.1). Variáveis de ambiente são conferidas
+      só pela presença; valores nunca são lidos, exibidos ou enviados.
+      Nenhuma rede externa é acessada.</p>
+  </div>
+</main>
 <script>
 "use strict";
 const ROTULOS = {ok: "ok", atencao: "atenção", erro: "falha", info: "info"};
+const MARCAS = {ok: "✓", atencao: "!", erro: "✗", info: "i"};
 function el(tag, texto, classe) {
   const n = document.createElement(tag);
   if (texto != null) n.textContent = texto;
@@ -939,39 +1225,56 @@ function fmtNota(n) { return n == null ? "—" : String(n).replace(".", ","); }
 function mostrar(p) {
   document.getElementById("erro").textContent = "";
   document.getElementById("paciente").textContent = p.projeto;
-  document.getElementById("origem").textContent = p.origem + (p.pasta ? " · " + p.pasta : "");
+  document.getElementById("origem").textContent =
+    p.origem + (p.pasta ? " · " + p.pasta : "");
   document.getElementById("diagnostico").textContent = p.resumo.diagnostico;
-  document.getElementById("nota").textContent = fmtNota(p.resumo.nota) + "/100";
+  document.getElementById("nota").textContent = fmtNota(p.resumo.nota);
+  document.getElementById("mercurio").style.height =
+    Math.max(0, Math.min(100, p.resumo.nota)) + "%";
+  document.getElementById("termometro").setAttribute("aria-label",
+    "Termômetro da nota geral: " + fmtNota(p.resumo.nota) + " de 100 — " +
+    p.resumo.diagnostico);
   document.getElementById("s-ok").textContent = p.resumo.ok;
   document.getElementById("s-atencao").textContent = p.resumo.atencao;
   document.getElementById("s-erro").textContent = p.resumo.erro;
   document.getElementById("s-total").textContent = p.resumo.total;
+
   const caixa = document.getElementById("categorias");
   caixa.replaceChildren();
   for (const [chave, cat] of Object.entries(p.categorias)) {
     const exames = p.exames.filter(e => e.categoria === chave);
     if (!exames.length) continue;
-    caixa.appendChild(el("h2", cat.rotulo + " — nota " + fmtNota(cat.nota)));
-    const tabela = el("table");
-    const cab = el("tr");
-    for (const t of ["Exame", "Esperado", "Observado", "Carimbo"]) cab.appendChild(el("th", t));
-    tabela.appendChild(cab);
+    const secao = el("section", null, "grupo");
+    const titulo = el("h2", cat.rotulo);
+    titulo.appendChild(el("span", "nota " + fmtNota(cat.nota), "nota-cat"));
+    secao.appendChild(titulo);
+    const lista = el("ul", null, "ficha");
     for (const e of exames) {
-      const tr = el("tr");
-      tr.appendChild(el("td", e.item, "mono"));
-      tr.appendChild(el("td", e.esperado));
-      tr.appendChild(el("td", e.observado, "mono"));
-      const td = el("td");
-      td.appendChild(el("span", ROTULOS[e.status] || e.status, "carimbo " + e.status));
-      tr.appendChild(td);
-      tabela.appendChild(tr);
+      const li = el("li");
+      const caixinha = el("span", null, "caixa");
+      caixinha.setAttribute("aria-hidden", "true");
+      caixinha.appendChild(el("span", MARCAS[e.status] || "?", "marca " + e.status));
+      li.appendChild(caixinha);
+      const texto = el("div");
+      texto.appendChild(el("span", e.item, "exame-item"));
+      texto.appendChild(el("span", " — " + (ROTULOS[e.status] || e.status), "sr-only"));
+      const detalhe = el("div", null, "exame-detalhe");
+      detalhe.appendChild(document.createTextNode("esperado " + e.esperado + " · observado "));
+      detalhe.appendChild(el("span", e.observado, "obs"));
+      texto.appendChild(detalhe);
+      li.appendChild(texto);
+      lista.appendChild(li);
     }
-    caixa.appendChild(tabela);
+    secao.appendChild(lista);
+    caixa.appendChild(secao);
   }
-  const lista = document.getElementById("prescricao");
-  lista.replaceChildren();
-  if (!p.prescricao.length) lista.appendChild(el("li", "Nenhuma — ambiente saudável. Volte em seis meses."));
-  for (const item of p.prescricao) lista.appendChild(el("li", item));
+
+  const receita = document.getElementById("prescricao");
+  receita.replaceChildren();
+  if (!p.prescricao.length) {
+    receita.appendChild(el("li", "Nenhuma — ambiente saudável. Volte em seis meses."));
+  }
+  for (const item of p.prescricao) receita.appendChild(el("li", item));
 }
 async function buscar(url, opcoes) {
   try {
@@ -984,7 +1287,8 @@ async function buscar(url, opcoes) {
   }
 }
 document.getElementById("exemplo").addEventListener("click", () => buscar("/api/demo"));
-document.getElementById("examinar").addEventListener("click", () => {
+document.getElementById("admissao").addEventListener("submit", (ev) => {
+  ev.preventDefault();
   const pasta = document.getElementById("pasta").value.trim();
   if (!pasta) {
     document.getElementById("erro").textContent = "Informe o caminho da pasta do projeto.";
